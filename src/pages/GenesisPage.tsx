@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useWriteContract } from "wagmi";
 import { MeeBotNFTAbi } from "../abi/MeeBotNFT";
-import { CONTRACT_ADDRESSES } from "./constants/addresses";
+import { CONTRACT_ADDRESSES } from "../contracts/addresses";
 import { useCelebration } from "../context/CelebrationContext";
 import { useTranslation } from "../utils/TranslationProvider";
 import { uploadToIPFS, uploadJSONToIPFS } from "../utils/ipfs";
@@ -67,10 +67,12 @@ const GenesisPage: React.FC = () => {
       }
 
       await writeContractAsync({
-        address: CONTRACT_ADDRESSES.MeeBotNFT as `0x${string}`,
-        abi: MeeBotNFTAbi,
-        functionName: "mintMeeBot",
-        args: [tokenUri], 
+          address: CONTRACT_ADDRESSES.MeeBotNFT as `0x${string}`,
+          abi: MeeBotNFTAbi,
+          functionName: "mintMeeBot",
+          args: [tokenUri],
+          chain: undefined,
+          account: ""
       });
       
       playMintSound(); // 🔊 Play Sound
@@ -150,7 +152,7 @@ const GenesisPage: React.FC = () => {
                 <label className="block text-sm font-medium text-meebot-text-secondary mb-2">Theme Prompt</label>
                 <input
                     value={prompt}
-                    onChange={(e) => {
+                    onChange={(e: { target: { value: any; }; }) => {
                         setPrompt(e.target.value);
                         if (mintedBot) setMintedBot(null); // Clear result if user types
                     }}

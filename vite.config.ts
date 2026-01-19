@@ -1,8 +1,8 @@
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
- import tsconfigPaths from "vite-tsconfig-paths";
- import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import tsconfigPaths from "vite-tsconfig-paths";
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tsconfigPaths(),
-       nodePolyfills({ globals: { Buffer: true, global: true, process: true } })
+      nodePolyfills({ globals: { Buffer: true, global: true, process: true } })
     ],
     server: {
       host: true,
@@ -38,7 +38,11 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, 'src')
+        '@': path.resolve(__dirname, 'src'),
+        '@constants': path.resolve(__dirname, 'src/constants'),
+        '@abi': path.resolve(__dirname, 'src/abi'),
+        '@utils': path.resolve(__dirname, 'src/utils'),
+        '@components': path.resolve(__dirname, 'src/components'),
       }
     },
     build: {

@@ -9,7 +9,7 @@ import {
   REGISTRY_CONTRACT_ADDRESS 
 } from "../constants";
 
-export const CHAIN_ID = Number(import.meta.env.CHAIN_ID) || 31337;
+export const CHAIN_ID = Number(import.meta.env.CHAIN_ID) || 1337;
 
 export default function Dashboard() {
   const { address, isConnected } = useAccount();
@@ -44,7 +44,7 @@ export default function Dashboard() {
 
       {isConnected && !isCorrectNetwork && (
         <div className="mt-4 p-3 bg-red-500/20 border border-red-500 rounded-lg text-red-500 text-xs animate-pulse">
-          ⚠️ กรุณาสลับเครือข่ายไปที่ RitualChain Local (31337)
+          ⚠️ กรุณาสลับเครือข่ายไปที่ RitualChain Local (1337)
         </div>
       )}
 

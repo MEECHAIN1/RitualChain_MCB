@@ -54,11 +54,11 @@ externalPort = 3000
 
 [[ports]]
 localPort = 5000
-externalPort = 3003
+externalPort = 80
 
 [[ports]]
 localPort = 8545
-externalPort = 80
+externalPort = 4200
 
 [[ports]]
 localPort = 9545
@@ -77,3 +77,12 @@ expertMode = true
 [userenv.shared]
 VITE_MINTME_OAUTH_CLIENT_ID = "2329_41keeofb0vggw8gkgs4gkko4sskk4wscs8ooo0kww880s0w4g4"
 VITE_SESSION_SECRET = "2ClD/Pnp33LYcTvbH0aHj5nnmYkaFv0E5h4AjmMuCMbCZOMD1zYpwb5a2LyDcOyh8a3wtcGvoYLxpd+hGqtjJA=="
+
+[rules]
+
+[rules.formatter]
+
+[rules.formatter.fileExtensions]
+
+[rules.formatter.fileExtensions.".tsx"]
+id = "module:nodejs-22/languageServer:typescript-language-server"
