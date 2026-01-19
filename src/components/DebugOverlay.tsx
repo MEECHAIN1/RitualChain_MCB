@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAccount, useChainId } from "wagmi";
 import { CONTRACT_ADDRESSES } from "../constants/addresses";
 
+
 interface DebugProps {
   file?: File | null;
   events?: any[];

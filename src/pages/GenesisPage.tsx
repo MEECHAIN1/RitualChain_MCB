@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useWriteContract } from "wagmi";
 import { MeeBotNFTAbi } from "../abi/MeeBotNFT";
-import { CONTRACT_ADDRESSES } from "../constants/addresses";
+import { CONTRACT_ADDRESSES } from "./constants/addresses";
 import { useCelebration } from "../context/CelebrationContext";
 import { useTranslation } from "../utils/TranslationProvider";
 import { uploadToIPFS, uploadJSONToIPFS } from "../utils/ipfs";
