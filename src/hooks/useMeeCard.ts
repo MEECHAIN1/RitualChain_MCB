@@ -68,24 +68,38 @@ export function useUserCardsWithData() {
     }
 
     if (!cardIds || cardIds.length === 0) {
-      setCards([]);
+      setCards(prev => prev.length > 0 ? [] : prev);
       setIsLoading(false);
       return;
     }
 
     // Load each card's data
     const loadCards = async () => {
+      if (!cardIds || cardIds.length === 0) return;
       setIsLoading(true);
-      const cardPromises = cardIds.map(async (tokenId) => {
-        return {
-          tokenId,
-          data: null, // Placeholder - implement batch reading
-        };
-      });
+      try {
+        const cardPromises = cardIds.map(async (tokenId) => {
+          return {
+            tokenId,
+            data: null,
+          };
+        });
 
-      const loadedCards = await Promise.all(cardPromises);
-      setCards(loadedCards);
-      setIsLoading(false);
+        const loadedCards = await Promise.all(cardPromises);
+        
+        // Use a functional update and check current state to prevent loops
+        setCards(prev => {
+          const prevIds = prev.map(p => p.tokenId.toString()).join(',');
+          const newIds = loadedCards.map(c => c.tokenId.toString()).join(',');
+          
+          if (prevIds === newIds) {
+            return prev;
+          }
+          return loadedCards;
+        });
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     loadCards();

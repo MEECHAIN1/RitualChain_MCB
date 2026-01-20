@@ -56,6 +56,7 @@ export const MEE_CHAIN_SUPPLY_ABI = [
 // 2. Addresses
 export const REGISTRY_CONTRACT_ADDRESS = "0x89456efA718884f48b51f4790557B4981ffC0aa2";
 export const MEE_CHAIN_SUPPLY_ADDRESS = "0x0d6a54c05cf57c0fb4c209872f2caf6fd2e89a85"; 
+export const MCB_CHAIN_SUPPLY_ADDRESS = MEE_CHAIN_SUPPLY_ADDRESS;
 
 export const DEVELOPER_API_KEYS = (import.meta.env.VITE_DEVELOPER_API_KEYS || "").split(",").filter(Boolean);
 
