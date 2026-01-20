@@ -2,7 +2,7 @@ import hre from "hardhat";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from 'url';
-import { getFastestProvider } from "./rpc-selector"; // ตรวจสอบว่ามีไฟล์นี้อยู่ในโฟลเดอร์เดียวกัน
+import { getFastestProvider } from "./rpc-selector";
 import * as dotenv from "dotenv";
 
 dotenv.config();
