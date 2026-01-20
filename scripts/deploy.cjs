@@ -28,7 +28,7 @@ async function main() {
     const response = await fetch(rpcUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: "2.0", method: "eth_blockNumber", params: [], id: 1 })
+      body: JSON.stringify({ jsonrpc: "2.0", method: "eth_chainId", params: [], id: 1 })
     });
 
     const status = response.status;
@@ -39,8 +39,7 @@ async function main() {
       console.log("\n❌ [CRITICAL ERROR] ตรวจพบการตอบกลับที่ไม่ใช่ JSON!");
       console.log(`📊 HTTP Status: ${status}`);
       console.log(`📌 Content-Type: ${contentType}`);
-      
-      console.log("\n🔍 วิเคราะห์หน้าเว็บที่ได้รับ:");
+      console.log(`🔗 RPC URL: ${rpcUrl}`);
       if (text.includes("Sign in") || text.includes("Log in") || text.includes("login")) {
         console.log("👉 สาเหตุ: โปรเจกต์โหนดเป็น 'Private' 🔒");
         console.log("👉 วิธีแก้: คุณต้องไปที่ Repl 'ritual-chain--praphaprawanta'");

@@ -4,7 +4,7 @@ const dotenv = require("dotenv");
 // โหลดค่าจากไฟล์ .env หรือ Secrets
 dotenv.config();
 
-const rpcUrl = process.env.VITERPCURL || "https://ritual-chain--praphaprawanta.replit.app";
+const rpcUrl = process.env.VITERPCURL || process.env.RITUALRPCURL || "https://ritual-chain--praphaprawanta.replit.app";
 const privateKey = process.env.PRIVATE_KEY;
 
 /** @type import('hardhat/config').HardhatUserConfig */
