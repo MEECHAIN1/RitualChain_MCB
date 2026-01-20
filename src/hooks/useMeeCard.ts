@@ -1,5 +1,5 @@
 import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
-import { MeeCardABI, CONTRACT_ADDRESSES, CardData } from '../contracts/addresses';
+import { MeeCardABI, CONTRACT_ADDRESSES, CardData, CardRarity } from '../contracts/addresses';
 import { useState, useEffect } from 'react';
 
 /**

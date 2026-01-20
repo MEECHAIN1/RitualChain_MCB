@@ -1,7 +1,10 @@
 
-// src/constants/addresses.ts
+// src/contracts/addresses.ts
 // 🔮 Ritualized Contract Addresses
 // ทุกการเพิ่ม address = ปลดล็อก contributor badge
+
+import { MeeCardABI } from "@/abi/MeeCard";
+import { MeeMissionABI } from "@/abi/MeeMission";
 
 export const CONTRACT_ADDRESSES = {
   // 🎉 Milestone 1: NFT Gallery
@@ -14,6 +17,33 @@ export const CONTRACT_ADDRESSES = {
   MeeCampaign: "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
 };
 
-// 🏅 Ritualized Flow
-// - เพิ่ม address ใหม่ = Badge Unlock (Contributor Level Up)
-// - ใช้ DebugOverlay/NFTGalleryPage import CONTRACT_ADDRESSES ได้เลย
+export { MeeCardABI, MeeMissionABI };
+
+// Enums and Types
+export enum CardRarity {
+  COMMON,
+  RARE,
+  EPIC,
+  LEGENDARY
+}
+
+export enum MissionStatus {
+  NOT_STARTED,
+  IN_PROGRESS,
+  COMPENDING,
+  COMPLETED,
+  FAILED
+}
+
+export interface CardData {
+  rarity: CardRarity;
+  mintedAt: bigint;
+  ipfsHash: string;
+  isLocked: boolean;
+}
+
+export interface UserMissionProgress {
+  status: MissionStatus;
+  progress: number;
+  lastUpdated: bigint;
+}
