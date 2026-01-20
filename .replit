@@ -20,7 +20,7 @@ args = "npm run dev"
 waitForPort = 5000
 
 [[workflows.workflow]]
-name = "App Server"
+name = "App "
 mode = "sequential"
 author = "agent"
 
@@ -36,10 +36,6 @@ waitForPort = 5000
 name = "pnpm run dev"
 mode = "sequential"
 author = 47561510
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "pnpm install"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
@@ -69,7 +65,7 @@ externalPort = 80
 [deployment]
 build = ["sh", "-c", "pnpm run build"]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "run npm build"]
+run = ["sh", "-c", "pnpm run preview"]
 
 [agent]
 expertMode = true

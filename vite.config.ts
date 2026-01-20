@@ -48,23 +48,23 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: false,           // ปิดเพื่อประหยัด RAM
       minify: 'esbuild',
-      cssMinify: true,
       reportCompressedSize: false, // ลดภาระ CPU/RAM
       rollupOptions: {
-        maxParallelFileOps: 2,     // จำกัดการอ่านไฟล์พร้อมกันเพื่อลด Heap Usage
-        cache: false,
         output: {
-        manualChunks: (id) => {
-          // บังคับแยก Library ใหญ่ๆ ออกมา ไม่ให้ Rollup พยายามรวมทุกอย่างไว้ใน RAM ก้อนเดียว
-          if (id.includes('node_modules')) {
-          if (id.includes('@safe-global') || id.includes('@coinbase') || id.includes('wallet-sdk')) {
-                    return 'wallet-sdk';
-                  }
-                  return 'vendor';
-                  }
-                }
+          manualChunks: (id) => {
+            if (id.includes('node_modules')) {
+              if (
+                id.includes('@safe-global') ||
+                id.includes('@coinbase') ||
+                id.includes('wallet-sdk')
+              ) {
+                return 'wallet-sdk';
               }
+              return 'vendor';
             }
           }
         }
-     });
+      }
+    }
+  };
+});
