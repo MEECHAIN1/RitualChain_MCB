@@ -69,7 +69,7 @@ externalPort = 80
 [deployment]
 build = ["sh", "-c", "pnpm run build"]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "pnpm run node"]
+run = ["sh", "-c", "run npm build"]
 
 [agent]
 expertMode = true
