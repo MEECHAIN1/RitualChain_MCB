@@ -10,7 +10,7 @@ export function useUserCards() {
   
   const { data: cardIds, isLoading, refetch } = useReadContract({
     address: CONTRACT_ADDRESSES.MeeCard as `0x${string}`,
-    abi: MeeCardABI,
+    abi: MeeCardABI as any,
     functionName: 'getUserCards',
     args: address ? [address] : undefined,
     query: {
@@ -31,7 +31,7 @@ export function useUserCards() {
 export function useCardData(tokenId: bigint | undefined) {
   const { data: cardData, isLoading } = useReadContract({
     address: CONTRACT_ADDRESSES.MeeCard as `0x${string}`,
-    abi: MeeCardABI,
+    abi: MeeCardABI as any,
     functionName: 'cardData',
     args: tokenId !== undefined ? [tokenId] : undefined,
     query: {
@@ -71,13 +71,11 @@ export function useUserCardsWithData() {
   );
 
   useEffect(() => {
-    // 1. ถ้ายังโหลด Ids อยู่ ให้เซ็ตเป็นกำลังโหลด
     if (loadingIds) {
       setIsLoading(true);
       return;
     }
 
-    // 2. เปรียบเทียบข้อมูลปัจจุบันกับข้อมูลใน state
     setCards(prev => {
       const prevIdsInState = prev.map(p => p.tokenId.toString()).sort().join(',');
       
@@ -122,7 +120,7 @@ export function useMintCard() {
   ) => {
     return writeContract({
       address: CONTRACT_ADDRESSES.MeeCard as `0x${string}`,
-      abi: MeeCardABI,
+      abi: MeeCardABI as any,
       functionName: 'mintCard',
       args: [to, rarity, ipfsHash],
     });
