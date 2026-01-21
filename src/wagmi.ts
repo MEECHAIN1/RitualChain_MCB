@@ -1,6 +1,19 @@
 import { createConfig, http, fallback } from 'wagmi';
 import { mainnet, bsc } from 'wagmi/chains';
 import { defineChain, createPublicClient } from 'viem';
+import { connectorsForWallets } from '@rainbow-me/rainbowkit';
+import {
+  metaMaskWallet,
+  trustWallet,
+  walletConnectWallet,
+  coinbaseWallet,
+  okxWallet,
+  bitgetWallet,
+  gateWallet,
+  phantomWallet,
+  rainbowWallet,
+  ledgerWallet,
+} from '@rainbow-me/rainbowkit/wallets';
 
 // 1. ดึง RPC จาก ENV หรือใช้ค่า Default จาก Replit
 const PRIMARY_RPC = import.meta.env.VITE_RPC_URL || "https://ritual-chain--praphaprawanta.replit.app";
@@ -17,8 +30,40 @@ export const ritualChain = defineChain({
   testnet: true,
 });
 
-// 3. ตั้งค่า Wagmi Config พร้อมระบบ Fallback (สำรองข้อมูล)
+const projectId = '9676e9389f419c839d33b5c65b53e020';
+
+const connectors = connectorsForWallets(
+  [
+    {
+      groupName: 'Recommended',
+      wallets: [
+        metaMaskWallet,
+        trustWallet,
+        walletConnectWallet,
+        coinbaseWallet,
+        okxWallet,
+      ],
+    },
+    {
+      groupName: 'Others',
+      wallets: [
+        bitgetWallet,
+        gateWallet,
+        phantomWallet,
+        rainbowWallet,
+        ledgerWallet,
+      ],
+    },
+  ],
+  {
+    appName: 'MeeChain',
+    projectId,
+  }
+);
+
+// 3. ตั้งค่า Wagmi Config
 export const config = createConfig({
+  connectors,
   chains: [ritualChain, mainnet, bsc],
   transports: {
     [ritualChain.id]: fallback([

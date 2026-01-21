@@ -5,7 +5,7 @@ channel = "stable-25_05"
 packages = ["glibcLocales", "psmisc", "python312Packages.databricks-cli", "unzip"]
 
 [workflows]
-runButton = "pnpm run dev"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "App Server"
@@ -16,7 +16,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
+args = "npm run dev -- --host 0.0.0.0 --port 5000"
 waitForPort = 5000
 
 [[workflows.workflow]]

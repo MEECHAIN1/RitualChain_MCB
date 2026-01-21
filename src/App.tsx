@@ -21,6 +21,7 @@ import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
 import { WagmiProvider } from "wagmi";
 import { config } from "./wagmi";
 import "@rainbow-me/rainbowkit/styles.css";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppProvider } from "./context/AppState";
 import { MeeChainProvider } from "./contexts/MeeChainContext";
 
@@ -73,7 +74,8 @@ const App: React.FC = () => {
   
   return (
     <WagmiProvider config={config}>
-      <RainbowKitProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <RainbowKitProvider>
         <MeeChainProvider>
           <AppProvider>
             <MiningProvider>
@@ -107,6 +109,7 @@ const App: React.FC = () => {
           </AppProvider>
         </MeeChainProvider>
       </RainbowKitProvider>
+      </QueryClientProvider>
     </WagmiProvider>
   );
 };
