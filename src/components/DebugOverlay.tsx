@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAccount, useChainId } from "wagmi";
 import { CONTRACT_ADDRESSES } from "../contracts/addresses";
