@@ -18,9 +18,9 @@ import {
 // 1. ดึง RPC จาก ENV หรือใช้ค่า Default
 const PRIMARY_RPC = (import.meta as any).env?.VITE_RPC_URL || "https://ritual-chain--praphaprawanta.replit.app";
 
-// 2. กำหนด Chain (ใช้ ID 1337)
+// 2. กำหนด Chain (ใช้ ID 13390 ตาม RitualChain)
 export const ritualChain = defineChain({
-  id: 1337, 
+  id: 13390, 
   name: 'RitualChain',
   nativeCurrency: { name: 'MeeChain', symbol: 'MCB', decimals: 18 },
   rpcUrls: {
@@ -28,7 +28,6 @@ export const ritualChain = defineChain({
     public: { http: [PRIMARY_RPC] },
   },
   testnet: true,
-  // เพิ่มการตั้งค่า Gas เพื่อช่วยกระเป๋าเงินคำนวณค่าแก๊ส
   fees: {
     defaultPriorityFee: BigInt(1000000000), // 1 gwei
   }
