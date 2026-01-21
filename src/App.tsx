@@ -17,9 +17,9 @@ import NFTGalleryPage from "./pages/NFTGalleryPage";
 import MiningPage from "./pages/MiningPage";
 import AdminDashboard from "./pages/AdminDashboard";
 import Dashboard from "./pages/Dashboard";
-import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
 import { WagmiProvider } from "wagmi";
-import { config } from "./wagmi";
+import { config, ritualChain } from "./wagmi";
 import "@rainbow-me/rainbowkit/styles.css";
 import { AppProvider } from "./context/AppState";
 import { MeeChainProvider } from "./contexts/MeeChainContext";
@@ -73,7 +73,16 @@ const App: React.FC = () => {
   
   return (
     <WagmiProvider config={config}>
-      <RainbowKitProvider>
+      <RainbowKitProvider 
+        theme={darkTheme({
+          accentColor: '#FF8906',
+          accentColorForeground: 'white',
+          borderRadius: 'large',
+          fontStack: 'system',
+          overlayBlur: 'small',
+        })}
+        initialChain={ritualChain}
+      >
         <MeeChainProvider>
           <AppProvider>
             <MiningProvider>
