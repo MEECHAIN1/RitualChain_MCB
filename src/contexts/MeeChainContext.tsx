@@ -91,7 +91,7 @@ export const MeeChainProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Transform cardIds to Card objects with mock data
   useEffect(() => {
     if (!cardIds || cardIds.length === 0) {
-      setCards([]);
+      setCards(prev => prev.length === 0 ? prev : []);
       return;
     }
 
@@ -106,7 +106,7 @@ export const MeeChainProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         tokenId,
         name: `MeeCard #${tokenId}`,
         rarity,
-        ipfsHash: `Qm${Math.random().toString(36).substring(2, 15)}`,
+        ipfsHash: `Qm${tokenId.toString()}`,
         image: getCardEmoji(rarity),
         locked: false,
       };
@@ -118,7 +118,7 @@ export const MeeChainProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Transform missionIds to Mission objects
   useEffect(() => {
     if (!missionIds || missionIds.length === 0) {
-      setMissions([]);
+      setMissions(prev => prev.length === 0 ? prev : []);
       return;
     }
 
@@ -155,8 +155,8 @@ export const MeeChainProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         requiredCards: [],
         minRarity: data.minRarity,
         reward: data.reward,
-        progress: Math.floor(Math.random() * 100),
-        canComplete: Math.random() > 0.5,
+        progress: index * 10 % 100,
+        canComplete: index % 2 === 0,
         expiresIn: `${7 + index * 7} days`,
       };
     });
