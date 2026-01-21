@@ -28,12 +28,14 @@ const MiningPage: React.FC = () => {
 
   // 🎁 ฟังก์ชัน Claim เหรียญจาก Contract จริง
   const handleClaimTokens = () => {
-    if (!isConnected) return triggerCelebration("⚠️ Connect Wallet First!");
+    if (!isConnected || !address) return triggerCelebration("⚠️ Connect Wallet First!");
     
     writeContract({
       address: MINING_CONTRACT_ADDRESS as `0x${string}`,
       abi: MINING_ABI,
       functionName: 'claim',
+      account: address,
+      chain: undefined
     }, {
       onSuccess: () => {
         triggerCelebration("💰 Claim Successful!");
@@ -62,6 +64,8 @@ const MiningPage: React.FC = () => {
         address: MINING_CONTRACT_ADDRESS as `0x${string}`,
         abi: MINING_ABI,
         functionName: 'startMining',
+        account: address,
+        chain: undefined
       }, {
         onSuccess: () => {
           setIsMining(true);

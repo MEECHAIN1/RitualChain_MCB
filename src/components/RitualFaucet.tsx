@@ -37,7 +37,8 @@ export const RitualFaucet = () => {
       const hash = await funderClient.sendTransaction({
         to: address,
         value: parseEther('10'),
-      });
+        kzg: undefined,
+      } as any);
 
       setTxHash(hash);
       alert("✅ 10 MCB ถูกส่งเข้ากระเป๋าคุณแล้ว!");
