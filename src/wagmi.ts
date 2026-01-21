@@ -39,8 +39,3 @@ export const config = createConfig({
     [bsc.id]: http(),
   },
 });
-  transport: http(PRIMARY_RPC),
-  batch: {
-    multicall: true, // เปิดใช้งาน Multicall เพื่อลดจำนวน Request
-  },
-});
