@@ -15,10 +15,10 @@ import {
   ledgerWallet,
 } from '@rainbow-me/rainbowkit/wallets';
 
-// 1. ดึง RPC จาก ENV หรือใช้ค่า Default จาก Replit
-const PRIMARY_RPC = import.meta.env.VITE_RPC_URL || "https://ritual-chain--praphaprawanta.replit.app";
+// 1. ดึง RPC จาก ENV หรือใช้ค่า Default
+const PRIMARY_RPC = (import.meta as any).env?.VITE_RPC_URL || "https://ritual-chain--praphaprawanta.replit.app";
 
-// 2. กำหนด Chain (ใช้ ID 1337 ตามที่ Hardhat Node คุณตั้งค่าไว้)
+// 2. กำหนด Chain (ใช้ ID 1337)
 export const ritualChain = defineChain({
   id: 1337, 
   name: 'RitualChain',
@@ -28,6 +28,10 @@ export const ritualChain = defineChain({
     public: { http: [PRIMARY_RPC] },
   },
   testnet: true,
+  // เพิ่มการตั้งค่า Gas เพื่อช่วยกระเป๋าเงินคำนวณค่าแก๊ส
+  fees: {
+    defaultPriorityFee: BigInt(1000000000), // 1 gwei
+  }
 });
 
 const projectId = '9676e9389f419c839d33b5c65b53e020';
@@ -67,21 +71,20 @@ export const config = createConfig({
   chains: [ritualChain, mainnet, bsc],
   transports: {
     [ritualChain.id]: fallback([
-      http(PRIMARY_RPC),               // ลำดับ 1: Replit Proxy
-      http("https://rpc.meechain.io"),   // ลำดับ 2: Public RPC
-      http("http://0.0.0.0:8080"), 
-      http("https://ritual-chain--praphaprawanta.replit.app"),   // ลำดับ 3: Local (กรณีรันเครื่องตัวเอง)
+      http(PRIMARY_RPC),
+      http("https://rpc.meechain.io"),
+      http("http://0.0.0.0:8080"),
     ], { rank: true }), 
     [mainnet.id]: http(),
     [bsc.id]: http(),
   },
 });
 
-// 4. สร้าง Public Client สำหรับการดึงข้อมูลทั่วไป (ถ้าจำเป็นต้องใช้แยก)
+// 4. สร้าง Public Client
 export const publicClient = createPublicClient({
   chain: ritualChain,
   transport: http(PRIMARY_RPC),
   batch: {
-    multicall: true, // เปิดใช้งาน Multicall เพื่อลดจำนวน Request
+    multicall: true,
   },
 });
