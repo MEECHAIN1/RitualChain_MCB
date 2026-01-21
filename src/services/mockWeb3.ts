@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 // เพิ่มเข้าไปในไฟล์ mockWeb3.ts ของคุณ
 
 export const useChainId = () => {
-  return 13390; // บังคับให้เป็นเลข 13390 ตามที่แอปต้องการ
+  return 1337; // บังคับให้เป็นเลข 13390 ตามที่แอปต้องการ
 };
 
 export const useAccount = () => {

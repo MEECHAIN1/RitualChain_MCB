@@ -6,7 +6,7 @@ import { useMining } from "../context/MiningContext";
 import { parseAbi } from 'viem';
 
 // --- Configuration ---
-const MINING_CONTRACT_ADDRESS = '0xYourContractAddressHere'; // ใส่ Address ที่ได้จากการ Deploy
+const MINING_CONTRACT_ADDRESS = import.meta.env.VITE_MEEBOTMINING_ADDRESS;
 const MINING_ABI = parseAbi([
   'function startMining() external',
   'function claim() external',
