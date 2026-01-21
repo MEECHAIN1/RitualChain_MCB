@@ -5,19 +5,6 @@ channel = "stable-25_05"
 packages = ["glibcLocales", "psmisc", "python312Packages.databricks-cli", "unzip"]
 
 [workflows]
-runButton = "Project"
-
-[[workflows.workflow]]
-name = "App Server"
-author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "webview"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
 
 [[workflows.workflow]]
 name = "App "
@@ -41,15 +28,6 @@ author = 47561510
 task = "shell.exec"
 args = "pnpm run dev"
 
-[[workflows.workflow]]
-name = "Project"
-mode = "parallel"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "App Server"
-
 [[ports]]
 localPort = 3000
 externalPort = 3001
@@ -63,9 +41,9 @@ localPort = 5000
 externalPort = 80
 
 [deployment]
-build = ["sh", "-c", "pnpm run build"]
+build = ["sh", "-c", "npm run build"]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "pnpm run preview"]
+run = ["sh", "-c", "npm run preview"]
 
 [agent]
 expertMode = true
