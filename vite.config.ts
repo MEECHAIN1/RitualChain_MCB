@@ -6,18 +6,24 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-
+  
   return {
     plugins: [
       react(),
       tsconfigPaths(),
-      nodePolyfills({ globals: { Buffer: true, global: true, process: true } })
+      nodePolyfills({
+        globals: { Buffer: true, global: true, process: true }
+      }),
     ],
     server: {
       host: true,
       port: 5000,
       strictPort: true,
-      allowedHosts: ['.replit.dev', '.replit.app'],
+      allowedHosts: [
+        '5617d570-5529-4af4-a094-326f4dc0a7a7-00-2l6ggkxwpanxa.pike.replit.dev',
+        '.replit.dev', 
+        '.replit.app'
+      ],
       watch: {
         ignored: [
           '**/node_modules/**',
@@ -25,40 +31,40 @@ export default defineConfig(({ mode }) => {
           '**/.cache/**',
           '**/dist/**',
           '**/.pnpm/**'
-        ],
+        ]
       },
     },
+preview: {
+    host: '0.0.0.0',
+    port: 4173,
+    strictPort: true,
+    allowedHosts: ['.replit.dev', '.replit.app']
+  },
     optimizeDeps: {
       esbuildOptions: {
         define: {
           global: 'globalThis'
         }
       },
-      include: ['buffer', 'process', 'react', 'react-dom', 'wagmi', 'viem'],
+      include: ['buffer', 'process', 'react', 'react-dom', 'wagmi', 'viem']
+    },
+    define: {
+      'process.env': env,
+      'global': 'globalThis'
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, 'src'),
-        '@constants': path.resolve(__dirname, 'src/constants'),
-        '@abi': path.resolve(__dirname, 'src/abi'),
-        '@utils': path.resolve(__dirname, 'src/utils'),
-        '@components': path.resolve(__dirname, 'src/components'),
+        '@': path.resolve(__dirname, 'src')
       }
     },
     build: {
-      sourcemap: false,           // ปิดเพื่อประหยัด RAM
-      minify: 'esbuild',
-      reportCompressedSize: false, // ลดภาระ CPU/RAM
+      sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks: (id) => {
             if (id.includes('node_modules')) {
-              if (
-                id.includes('@safe-global') ||
-                id.includes('@coinbase') ||
-                id.includes('wallet-sdk')
-              ) {
-                return 'wallet-sdk';
+              if (id.includes('@reown') || id.includes('@rainbow-me') || id.includes('wagmi')) {
+                return 'wallet-vendor';
               }
               return 'vendor';
             }
@@ -66,5 +72,5 @@ export default defineConfig(({ mode }) => {
         }
       }
     }
-  };
+  }; // ปิด Return Object
 });
