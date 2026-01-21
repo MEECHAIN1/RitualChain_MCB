@@ -25,8 +25,14 @@ export const config = createConfig({
   connectors: [
     injected(),
     metaMask(),
-    coinbaseWallet({ appName: 'MeeChain' }),
-    walletConnect({ projectId: WALLET_CONNECT_PROJECT_ID }),
+    coinbaseWallet({ 
+      appName: 'MeeChain',
+      preference: 'all' 
+    }),
+    walletConnect({ 
+      projectId: WALLET_CONNECT_PROJECT_ID,
+      showQrModal: true 
+    }),
   ],
   transports: {
     [ritualChain.id]: fallback([
