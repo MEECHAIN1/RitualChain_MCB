@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
       include: ['buffer', 'process', 'react', 'react-dom', 'wagmi', 'viem']
     },
     define: {
-      'process.env.VITE_REPL_ID': JSON.stringify(env.VITE_REPL_ID),
+      'process.env': env,
       'global': 'globalThis'
     },
     resolve: {
