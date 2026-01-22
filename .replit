@@ -5,7 +5,7 @@ channel = "stable-25_05"
 packages = ["glibcLocales", "psmisc", "python312Packages.databricks-cli", "unzip"]
 
 [workflows]
-runButton = "Project"
+runButton = "pnpm run dev"
 
 [[workflows.workflow]]
 name = "App "
