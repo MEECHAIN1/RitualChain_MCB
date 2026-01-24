@@ -8,7 +8,7 @@ import { coinbaseWallet, injected, metaMask, walletConnect } from 'wagmi/connect
  */
 const PRIMARY_RPC = "https://ritual-chain--praphaprawanta.replit.app";
 const LOCAL_RPC = "http://127.0.0.1:8080"; // Default Hardhat port
-const PUBLIC_RPC = "https://rpc.meechain.io";
+const PUBLIC_RPC = "https://ritual-chain--praphaprawanta.replit.app";
 const WALLET_CONNECT_PROJECT_ID = 'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96';
 
 /**
@@ -44,7 +44,7 @@ export const config = createConfig({
     injected(),
     metaMask(),
     coinbaseWallet({ appName: 'MeeChain' }),
-    walletConnect({ projectId: c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96 }),
+    walletConnect({ projectId: "c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96" }),
   ],
   transports: {
     [ritualChain.id]: ritualTransport,

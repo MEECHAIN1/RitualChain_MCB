@@ -66,6 +66,15 @@ author = 47561510
 task = "shell.exec"
 args = "npx hardhat run scripts/deploy.cjs --network ritual"
 
+[[workflows.workflow]]
+name = "network local"
+mode = "sequential"
+author = 47561510
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat run scripts/deploy.cjs --network local"
+
 [[ports]]
 localPort = 3000
 externalPort = 3001
@@ -83,9 +92,9 @@ localPort = 8080
 externalPort = 3002
 
 [deployment]
-build = ["sh", "-c", "pnpm run build"]
+build = ["sh", "-c", "npm run build"]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "pnpm run preview -- --host 0.0.0.0 --port 5000"]
+run = ["sh", "-c", "npm run preview -- --host 0.0.0.0 --port 5000"]
 
 [agent]
 expertMode = true

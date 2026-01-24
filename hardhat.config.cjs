@@ -1,29 +1,31 @@
 require("@nomicfoundation/hardhat-toolbox");
-require("dotenv").config();
+const dotenv = require("dotenv");
 
-/**
- * 🌌 MEEBOT HARDHAT CONFIGURATION (FIXED)
- * ปรับ Chain ID ให้เป็น 31337 เพื่อให้ตรงกับมาตรฐาน Local Node
- */
+// โหลดค่าจากไฟล์ .env หรือ Secrets
+dotenv.config();
+
+const rpcUrl = process.env.VITERPCURL || process.env.RITUALRPCURL || "https://ritual-chain--praphaprawanta.replit.app";
+const privateKey = process.env.PRIVATE_KEY;
+
+/** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: {
     version: "0.8.24",
     settings: {
-      optimizer: { enabled: true, runs: 200 },
-      evmVersion: "paris"
+      optimizer: {
+        enabled: true,
+        runs: 200,
+      },
+      // สำคัญมากสำหรับ Ritual และ Layer 2 อื่นๆ
+      evmVersion: "paris" 
     },
   },
   networks: {
-    hardhat: {
-      chainId: 31337 
-    },
-    localhost: {
-      url: "http://127.0.0.1:8080",
-      chainId: 31337,
-    },
     ritual: {
-      url: process.env.VITERPCURL || "https://ritual-chain--praphaprawanta.replit.app",
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+      url: rpcUrl,
+      accounts: privateKey ? [privateKey] : [],
+      // Chain ID สำหรับ Ritual มักจะเป็น 13390 หรือตามที่ Provider กำหนด
+      chainId: 13390
     }
   }
 };
