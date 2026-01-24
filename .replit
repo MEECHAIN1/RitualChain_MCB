@@ -83,9 +83,9 @@ localPort = 8080
 externalPort = 3002
 
 [deployment]
-build = ["npm", "run", "build"]
+build = ["sh", "-c", "pnpm run build"]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "npm run preview -- --host 0.0.0.0 --port 5000"]
+run = ["sh", "-c", "pnpm run preview -- --host 0.0.0.0 --port 5000"]
 
 [agent]
 expertMode = true

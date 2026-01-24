@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
 
-// เส้นทางไฟล์ Config ที่ได้จากการ Deploy ผ่าน Hardhat
-const ARTIFACT_PATH = '/artifacts/meebot-master-config.json';
+/**
+ * 🌌 MEEBOT RITUAL DASHBOARD (PRODUCTION READY)
+ * แก้ไขปัญหา: nftContract.mint is not a function -> เปลี่ยนเป็น summon
+ * แก้ไขปัญหา: Chain ID mismatch -> บังคับเช็ค 31337
+ */
+
+const CONFIG_PATH = '/artifacts/meebot-master-config.json';
+const EXPECTED_CHAIN_ID = 31337n;
 
 export default function App() {
-  const [account, setAccount] = useState(null);
-  const [config, setConfig] = useState(null);
+  const [account, setAccount] = useState<string | null>(null);
+  const [config, setConfig] = useState<any>(null);
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // สถานะข้อมูลจากบล็อกเชน
   const [balances, setBalances] = useState({ 
     mcb: '0', 
     nft: '0', 
@@ -18,40 +23,53 @@ export default function App() {
     luck: '0'
   });
 
-  // 1. โหลดข้อมูลสัญญา (Address & ABI)
+  // 1. โหลดค่าคอนฟิกสัญญาจากการ Deploy
   useEffect(() => {
-    fetch(ARTIFACT_PATH)
+    fetch(CONFIG_PATH)
       .then(res => res.json())
-      .then(data => setConfig(data))
+      .then(data => {
+        console.log("📂 Loaded Deployment Info:", data);
+        setConfig(data);
+      })
       .catch(() => setStatus('⚠️ โปรดรันสคริปต์ Deploy ก่อนใช้งานหน้าเว็บ'));
   }, []);
 
-  // 2. เชื่อมต่อกระเป๋าเงิน (MetaMask)
+  // 2. เชื่อมต่อกระเป๋าเงินและตรวจสอบ Network
   const connectWallet = async () => {
-    if (!window.ethereum) return alert('กรุณาติดตั้ง MetaMask');
+    if (!(window as any).ethereum) return alert('กรุณาติดตั้ง MetaMask หรือ Rabby');
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      setLoading(true);
+      const provider = new ethers.BrowserProvider((window as any).ethereum);
+      const network = await provider.getNetwork();
+      
+      if (network.chainId !== EXPECTED_CHAIN_ID) {
+        setStatus(`⚠️ เครือข่ายไม่ถูกต้อง! โปรดเปลี่ยนเป็น Chain ID ${EXPECTED_CHAIN_ID.toString()}`);
+        setLoading(false);
+        return;
+      }
+
       const accounts = await provider.send("eth_requestAccounts", []);
       setAccount(accounts[0]);
+      setStatus('🔌 เชื่อมต่อสำเร็จ! พร้อมดำเนินพิธีกรรม');
       refreshData(accounts[0], provider);
-    } catch (err) {
-      setStatus('การเชื่อมต่อล้มเหลว');
+    } catch (err: any) {
+      setStatus(`❌ เชื่อมต่อล้มเหลว: ${err.message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // 3. ดึงข้อมูลล่าสุดจาก Smart Contracts
-  const refreshData = async (userAddr, provider) => {
+  const refreshData = async (userAddr: string, provider: any) => {
     if (!config) return;
     try {
-      const mcbContract = new ethers.Contract(config.contracts.mcb.address, config.contracts.mcb.abi, provider);
-      const nftContract = new ethers.Contract(config.contracts.portal.address, config.contracts.portal.abi, provider);
+      const mcb = new ethers.Contract(config.contracts.mcb.address, config.contracts.mcb.abi, provider);
+      const portal = new ethers.Contract(config.contracts.portal.address, config.contracts.portal.abi, provider);
 
-      // ดึงข้อมูลพร้อมกัน (Parallel) เพื่อความเร็ว
       const [mcbBal, nftBal, pending, luck] = await Promise.all([
-        mcbContract.balanceOf(userAddr),
-        nftContract.balanceOf(userAddr),
-        mcbContract.pendingRewards(userAddr),
-        nftContract.userLuck(userAddr)
+        mcb.balanceOf(userAddr),
+        portal.balanceOf(userAddr),
+        mcb.pendingRewards(userAddr),
+        portal.userLuck(userAddr)
       ]);
 
       setBalances({
@@ -61,185 +79,145 @@ export default function App() {
         luck: luck.toString()
       });
     } catch (e) {
-      console.error("Data Refresh Error:", e);
+      console.error("Refresh Error:", e);
     }
   };
 
-  // --- ฟังก์ชัน MINT NFT (Summon Ritual) ---
-  const summonNFT = async () => {
+  // --- ฟังก์ชันหลัก: SUMMON NFT (แก้ไขจาก mint เป็น summon) ---
+  const handleSummon = async () => {
     if (!account || !config) return;
     setLoading(true);
-    setStatus('🔮 เริ่มพิธีกรรมอัญเชิญ NFT...');
+    setStatus('🔮 เริ่มพิธีกรรมอัญเชิญ...');
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      const provider = new ethers.BrowserProvider((window as any).ethereum);
       const signer = await provider.getSigner();
       
       const mcb = new ethers.Contract(config.contracts.mcb.address, config.contracts.mcb.abi, signer);
       const portal = new ethers.Contract(config.contracts.portal.address, config.contracts.portal.abi, signer);
 
-      const price = await portal.SUMMON_PRICE();
+      const price = ethers.parseEther("50");
       const allowance = await mcb.allowance(account, config.contracts.portal.address);
       
-      // ขั้นตอนที่ 1: ตรวจสอบการอนุญาตใช้เหรียญ (Approve)
       if (allowance < price) {
-        setStatus('🔐 ขั้นตอนที่ 1: อนุมัติการใช้เหรียญ MCB...');
-        const approveTx = await mcb.approve(config.contracts.portal.address, price);
-        await approveTx.wait();
-        setStatus('✅ อนุมัติสำเร็จ! กำลังเริ่มอัญเชิญ...');
+        setStatus('🔐 ขั้นตอนที่ 1: ขออนุมัติการจ่าย 50 MCB...');
+        const txApprove = await mcb.approve(config.contracts.portal.address, ethers.MaxUint256);
+        await txApprove.wait();
       }
 
-      // ขั้นตอนที่ 2: เรียกฟังก์ชัน summon
       setStatus('🌌 ขั้นตอนที่ 2: กำลังเปิดพอร์ทัล Neonova...');
-      const tx = await portal.summon(1); 
-      await tx.wait();
+      // เรียก summon(1) ตามชื่อฟังก์ชันใน NeonovaPortal.sol
+      const txSummon = await portal.summon(1); 
+      await txSummon.wait();
 
-      setStatus('🎊 อัญเชิญสำเร็จ! หุ่นยนต์ตัวใหม่ถูกบรรจุลงในคลังของคุณแล้ว');
+      setStatus('✅ อัญเชิญสำเร็จ! ตรวจสอบคลังหุ่นยนต์ของคุณ');
       refreshData(account, provider);
-    } catch (err) {
+    } catch (err: any) {
       setStatus(`❌ ล้มเหลว: ${err.reason || err.message}`);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  // --- ฟังก์ชัน STAKE/MINING (Start & Claim) ---
-  const handleMining = async (actionType) => {
+  // --- ฟังก์ชันหลัก: MINING (Start/Claim) ---
+  const handleMining = async (action: 'START' | 'CLAIM') => {
     if (!account || !config) return;
     setLoading(true);
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      const provider = new ethers.BrowserProvider((window as any).ethereum);
       const signer = await provider.getSigner();
       const mcb = new ethers.Contract(config.contracts.mcb.address, config.contracts.mcb.abi, signer);
       
       let tx;
-      if (actionType === 'START') {
-        setStatus('⛏️ กำลังเปิดระบบขุดอัตโนมัติ...');
+      if (action === 'START') {
+        setStatus('⛏️ กำลังเริ่มการขุด...');
         tx = await mcb.startMining("MeeBot Activated!");
       } else {
-        setStatus('💰 กำลังกดรับรางวัลที่ขุดได้...');
+        setStatus('💰 กำลังรับรางวัล...');
         tx = await mcb.claim();
       }
       
       await tx.wait();
-      setStatus(`✅ ดำเนินการ ${actionType} สำเร็จแล้ว!`);
+      setStatus(`✅ ${action} สำเร็จ!`);
       refreshData(account, provider);
-    } catch (err) {
-      setStatus(`❌ ข้อผิดพลาด: ${err.reason || err.message}`);
+    } catch (err: any) {
+      setStatus(`❌ Error: ${err.reason || err.message}`);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-100 p-6 md:p-12 font-sans selection:bg-[#ff8906]/30">
+    <div className="min-h-screen bg-[#020617] text-slate-100 p-8 font-sans">
       <div className="max-w-5xl mx-auto">
-        
-        {/* Header Section */}
-        <header className="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
-          <div className="text-center md:text-left">
-            <h1 className="text-5xl font-black text-[#ff8906] tracking-tighter">MEEBOT RITUAL</h1>
-            <p className="text-slate-500 font-mono text-xs mt-2 uppercase tracking-[0.4em]">Protocol Node: 31337 Active</p>
+        <header className="flex justify-between items-center mb-16">
+          <div className="flex flex-col">
+            <h1 className="text-4xl font-black text-[#ff8906] italic tracking-tighter">MEEBOT HUB</h1>
+            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-[0.3em] mt-1">Ritual Node: {EXPECTED_CHAIN_ID.toString()}</span>
           </div>
           <button 
-            onClick={connectWallet} 
-            className={`px-8 py-3 rounded-2xl font-black transition-all shadow-xl ${account ? 'bg-emerald-600' : 'bg-[#ff8906] hover:scale-105 active:scale-95'}`}
+            onClick={connectWallet}
+            disabled={loading}
+            className={`px-8 py-3 rounded-2xl font-black shadow-2xl transition-all ${account ? 'bg-emerald-600' : 'bg-[#ff8906] hover:scale-105 active:scale-95'}`}
           >
-            {account ? `${account.slice(0,6)}...${account.slice(-4)}` : 'CONNECT WALLET'}
+            {loading ? '...' : account ? `${account.slice(0,6)}...${account.slice(-4)}` : 'CONNECT WALLET'}
           </button>
         </header>
 
-        {/* Global Status Message */}
         {status && (
-          <div className="mb-10 p-5 bg-slate-900 border-l-4 border-orange-500 rounded-r-2xl text-orange-400 font-bold animate-pulse shadow-lg flex items-center gap-3">
-            <span className="text-xl">📡</span> {status}
+          <div className="mb-10 p-5 bg-slate-900 border-l-4 border-orange-500 rounded-r-2xl text-orange-400 font-bold animate-pulse shadow-lg flex items-center gap-4">
+            <span className="text-2xl">📡</span> {status}
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          
-          {/* Section 1: NFT SUMMONING (The Ritual) */}
-          <div className="bg-slate-900/50 border border-slate-800 p-8 rounded-[3rem] shadow-2xl backdrop-blur-sm relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-8 opacity-5 text-9xl">🤖</div>
-            
+          {/* Summon Card */}
+          <div className="bg-slate-900/50 border border-slate-800 p-10 rounded-[3rem] shadow-2xl group">
             <div className="flex justify-between items-center mb-8">
-              <h2 className="text-2xl font-black tracking-tight">Summon NFT</h2>
-              <div className="flex flex-col items-end">
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Luck Meter</span>
-                <span className="text-xl font-black text-cyan-400">{balances.luck}/100</span>
+              <h2 className="text-2xl font-black">Summon Portal</h2>
+              <span className="text-cyan-400 font-black font-mono">LUCK: {balances.luck}%</span>
+            </div>
+            <div className="bg-[#0f172a] aspect-square rounded-[2.5rem] mb-10 flex items-center justify-center border border-slate-800 relative group-hover:border-[#ff8906]/50 transition-colors">
+              <div className="text-[140px] group-hover:scale-110 transition-transform duration-700 filter drop-shadow-[0_0_15px_rgba(255,137,6,0.2)]">🤖</div>
+              <div className="absolute bottom-6 bg-slate-900/90 px-6 py-2 rounded-full border border-slate-700 text-xs font-black">
+                OWNED: {balances.nft} NVP
               </div>
             </div>
-
-            <div className="bg-[#0f172a] aspect-square rounded-[2rem] mb-8 flex items-center justify-center border border-slate-800 relative group-hover:border-[#ff8906]/50 transition-colors">
-              <span className="text-9xl animate-pulse group-hover:scale-110 transition-transform duration-700">🤖</span>
-              <div className="absolute bottom-6 bg-slate-900/80 px-4 py-1 rounded-full border border-slate-700 text-[10px] font-bold">
-                Owned: {balances.nft} NVP
-              </div>
-            </div>
-
             <button 
-              onClick={summonNFT}
+              onClick={handleSummon}
               disabled={loading || !account}
-              className="w-full py-5 bg-[#ff8906] hover:bg-[#f97316] text-white rounded-[1.5rem] font-black text-xl shadow-xl shadow-orange-950/20 disabled:opacity-30 transition-all hover:translate-y-[-2px] active:translate-y-[1px]"
+              className="w-full py-5 bg-[#ff8906] hover:bg-[#f97316] text-white rounded-[1.8rem] font-black text-xl shadow-xl disabled:opacity-20 transition-all active:scale-95"
             >
-              {loading ? 'PERFORMING RITUAL...' : 'SUMMON (50 MCB)'}
+              SUMMON (50 MCB)
             </button>
           </div>
 
-          {/* Section 2: MINING & STAKING (The Factory) */}
+          {/* Mining Card */}
           <div className="flex flex-col gap-8">
-            <div className="bg-slate-900/50 border border-slate-800 p-8 rounded-[3rem] shadow-2xl backdrop-blur-sm flex-grow">
-              <h2 className="text-2xl font-black mb-8 tracking-tight">MeeCoin Factory</h2>
-              
+            <div className="bg-slate-900/50 border border-slate-800 p-10 rounded-[3rem] shadow-2xl flex-grow">
+              <h2 className="text-2xl font-black mb-8">MCB Factory</h2>
               <div className="space-y-6">
                 <div className="bg-[#0f172a] p-6 rounded-3xl border border-slate-800">
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">Available Balance</p>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">Wallet Balance</p>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-black text-white">{parseFloat(balances.mcb).toLocaleString()}</span>
+                    <span className="text-4xl font-black">{parseFloat(balances.mcb).toLocaleString()}</span>
                     <span className="text-[#ff8906] font-bold">MCB</span>
                   </div>
                 </div>
-
-                <div className="bg-[#0f172a] p-6 rounded-3xl border border-emerald-500/20 relative overflow-hidden">
-                   <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 blur-3xl rounded-full"></div>
-                  <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest mb-2">Unclaimed Rewards (Pending)</p>
+                <div className="bg-[#0f172a] p-6 rounded-3xl border border-emerald-500/20">
+                  <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest mb-2">Unclaimed Rewards</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-4xl font-black text-emerald-400">+{parseFloat(balances.pending).toFixed(4)}</span>
-                    <span className="text-emerald-600 font-bold text-sm">MCB</span>
+                    <span className="text-emerald-700 font-bold">MCB</span>
                   </div>
                 </div>
-
                 <div className="grid grid-cols-2 gap-4 pt-4">
-                  <button 
-                    onClick={() => handleMining('START')}
-                    disabled={loading || !account}
-                    className="py-5 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-black text-lg disabled:opacity-50 transition-all"
-                  >
-                    🚀 START
-                  </button>
-                  <button 
-                    onClick={() => handleMining('CLAIM')}
-                    disabled={loading || !account || parseFloat(balances.pending) === 0}
-                    className="py-5 bg-white text-[#020617] hover:bg-slate-100 rounded-2xl font-black text-lg disabled:opacity-50 transition-all shadow-lg"
-                  >
-                    💰 CLAIM
-                  </button>
+                  <button onClick={() => handleMining('START')} disabled={loading || !account} className="py-5 bg-slate-800 hover:bg-slate-700 rounded-2xl font-black text-lg transition-all active:scale-95">START</button>
+                  <button onClick={() => handleMining('CLAIM')} disabled={loading || !account || parseFloat(balances.pending) <= 0} className="py-5 bg-white text-black hover:bg-slate-100 rounded-2xl font-black text-lg shadow-lg active:scale-95 transition-all">CLAIM</button>
                 </div>
               </div>
             </div>
-
-            <div className="bg-orange-500/5 border border-orange-500/10 p-6 rounded-3xl text-center">
-              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] leading-relaxed">
-                ทุกๆ 1 บล็อกที่คุณขุด จะได้รับ <span className="text-white">10 MCB</span><br/>
-                และทุกๆ การสุ่มที่ผิดหวัง จะเพิ่มแต้มดวง <span className="text-white">+1 LUCK</span>
-              </p>
-            </div>
           </div>
-
         </div>
-
-        <footer className="mt-20 text-center border-t border-slate-900 pt-10">
-          <p className="text-slate-700 text-[9px] font-mono uppercase tracking-[0.8em]">
-            Decentralized Ritual System v3.0.4 | Secured by MeeChain
-          </p>
-        </footer>
       </div>
     </div>
   );

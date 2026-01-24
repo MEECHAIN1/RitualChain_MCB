@@ -7,9 +7,9 @@ import { coinbaseWallet, injected, metaMask, walletConnect } from 'wagmi/connect
  * 🔗 การตั้งค่า RPC และเครือข่าย Ritual
  */
 const PRIMARY_RPC = "https://ritual-chain--praphaprawanta.replit.app";
-const LOCAL_RPC = "http://127.0.0.1:8545"; // Default Hardhat port
+const LOCAL_RPC = "http://127.0.0.1:8080"; // Default Hardhat port
 const PUBLIC_RPC = "https://rpc.meechain.io";
-const WALLET_CONNECT_PROJECT_ID = '3fcc6b4468bd93359a0d2913f019d185';
+const WALLET_CONNECT_PROJECT_ID = 'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96';
 
 /**
  * 🛠️ นิยามเครือข่าย RitualChain (Chain ID: 31337)
@@ -44,7 +44,7 @@ export const config = createConfig({
     injected(),
     metaMask(),
     coinbaseWallet({ appName: 'MeeChain' }),
-    walletConnect({ projectId: WALLET_CONNECT_PROJECT_ID }),
+    walletConnect({ projectId: c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96 }),
   ],
   transports: {
     [ritualChain.id]: ritualTransport,
