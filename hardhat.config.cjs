@@ -1,11 +1,6 @@
+// ห้าม require("hardhat") ในไฟล์นี้เด็ดขาด
 require("@nomicfoundation/hardhat-toolbox");
-const dotenv = require("dotenv");
-
-// โหลดค่าจากไฟล์ .env หรือ Secrets
-dotenv.config();
-
-const rpcUrl = process.env.VITERPCURL || process.env.RITUALRPCURL || "https://ritual-chain--praphaprawanta.replit.app";
-const privateKey = process.env.PRIVATE_KEY;
+require("dotenv").config();
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
@@ -16,16 +11,25 @@ module.exports = {
         enabled: true,
         runs: 200,
       },
-      // สำคัญมากสำหรับ Ritual และ Layer 2 อื่นๆ
-      evmVersion: "paris" 
+      evmVersion: "paris"
     },
   },
   networks: {
+    // โหนดที่จะรันใน Terminal
+    localhost: {
+      url: "http://127.0.0.1:8080",
+      chainId: 31337,
+    },
+    // เครือข่าย Ritual
     ritual: {
-      url: rpcUrl,
-      accounts: privateKey ? [privateKey] : [],
-      // Chain ID สำหรับ Ritual มักจะเป็น 1337 หรือตามที่ Provider กำหนด
-      chainId: 1337 
+      url: process.env.VITERPCURL || "https://ritual-chain--praphaprawanta.replit.app",
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
     }
+  },
+  paths: {
+    sources: "./contracts",
+    tests: "./test",
+    cache: "./cache",
+    artifacts: "./artifacts"
   }
 };

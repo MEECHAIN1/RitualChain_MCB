@@ -17,8 +17,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
+args = "pnpm run dev"
 
 [[workflows.workflow]]
 name = "pnpm run dev"
@@ -47,8 +46,25 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
+args = "pnpm run dev"
+
+[[workflows.workflow]]
+name = "npx hardhat node"
+mode = "sequential"
+author = 47561510
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat node --port 8080"
+
+[[workflows.workflow]]
+name = "network ritual"
+mode = "sequential"
+author = 47561510
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat run scripts/deploy.cjs --network ritual"
 
 [[ports]]
 localPort = 3000
@@ -61,6 +77,10 @@ externalPort = 3000
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 8080
+externalPort = 3002
 
 [deployment]
 build = ["npm", "run", "build"]

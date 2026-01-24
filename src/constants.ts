@@ -74,7 +74,7 @@ export const CHAINS: ChainMap = {
     name: "Local Node",
     rpc: "https://ritual-chain--praphaprawanta.replit.app",
     symbol: "MCB",
-    chainId: 1337
+    chainId: 31337
   },
   mintme: { 
     name: "MintMe", 
