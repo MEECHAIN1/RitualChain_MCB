@@ -3,111 +3,92 @@ const fs = require("fs");
 const path = require("path");
 
 /**
- * 🌌 THE GRAND MEEBOT DEPLOYMENT RITUAL (EXTENDED VERSION)
- * สคริปต์นี้ทำหน้าที่ Deploy, Verify และจัดการ Artifacts ของ MeeBotMining
+ * 🌌 THE GRAND MEEBOT DEPLOYMENT RITUAL (DIAGNOSTIC VERSION)
+ * แก้ไขปัญหา HH110: ตรวจสอบการตอบสนองของ RPC ก่อนเริ่มพิธี
  */
 async function main() {
   const { ethers } = hre;
+  const networkName = hre.network.name;
+  const rpcUrl = hre.network.config.url;
 
   console.log("\n" + "=".repeat(60));
   console.log("🌌  THE GRAND MEEBOT DEPLOYMENT RITUAL  🌌");
   console.log("=".repeat(60));
+  console.log(`📡 Network : ${networkName}`);
+  console.log(`🔗 RPC URL : ${rpcUrl}`);
 
-  // --- [STAGE 1: PRE-FLIGHT CHECKS] ---
-  console.log("\n🔍 STAGE 1: Pre-flight Verification...");
+  // --- [STAGE 0: RPC HEALTH CHECK] ---
+  console.log("\n🧪 STAGE 0: Diagnostic - Checking RPC Health...");
+  try {
+    const response = await fetch(rpcUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: "2.0", method: "eth_chainId", params: [], id: 1 })
+    });
 
+    const bodyText = await response.text();
+    if (!response.ok || bodyText.includes("<!DOCTYPE html>")) {
+      console.log("\n❌ [CRITICAL ERROR] ได้รับข้อมูลที่ไม่ใช่ JSON!");
+      console.log(`📊 Status Code: ${response.status}`);
+      console.log("--------------------------------------------------");
+      console.log("📝 วิเคราะห์สาเหตุ:");
+      if (response.status === 404) {
+        console.log("   👉 ไม่พบหน้าเว็บ (404): ตรวจสอบว่าเปิดโปรเจกต์ 'ritual-chain' และกด Run หรือยัง?");
+      } else if (bodyText.includes("waking up")) {
+        console.log("   👉 Repl กำลังตื่น: กรุณารอสักครู่แล้วลองใหม่");
+      } else {
+        console.log("   👉 หน้าเว็บ Replit บังอยู่: ตรวจสอบว่าไม่ได้ติดหน้า Login หรือรันผิดพอร์ต");
+      }
+      console.log("--------------------------------------------------");
+      process.exit(1);
+    }
+    console.log("✅ [OK] RPC is speaking JSON-RPC correctly.");
+  } catch (e) {
+    console.log(`❌ [CONNECTION ERROR] ไม่สามารถเชื่อมต่อ RPC ได้: ${e.message}`);
+    process.exit(1);
+  }
+
+  // --- [STAGE 1: ACCOUNT & BALANCE] ---
   const [deployer] = await ethers.getSigners();
-  if (!deployer) {
-    throw new Error("❌ No deployer account found. Check your hardhat config and .env");
-  }
-
-  const network = await ethers.provider.getNetwork();
+  console.log(`\n👤 ผู้ทำพิธี   : ${deployer.address}`);
+  
   const balance = await ethers.provider.getBalance(deployer.address);
-  const networkName = hre.network.name;
-
-  console.log(`📡 Network  : ${networkName} (Chain ID: ${network.chainId})`);
-  console.log(`👤 Deployer : ${deployer.address}`);
-  console.log(`💰 Balance  : ${ethers.formatEther(balance)} tokens`);
-
-  if (balance === 0n) {
-    throw new Error("❌ Insufficient funds for deployment!");
-  }
-  console.log("✅ Pre-flight checks passed.");
-  console.log("-".repeat(60));
+  console.log(`💰 ยอดคงเหลือ : ${ethers.formatEther(balance)} tokens`);
 
   // --- [STAGE 2: DEPLOYMENT] ---
-  console.log("\n🛠️  STAGE 2: Invoking the Smart Contract...");
+  console.log("\n🛠️  STAGE 2: Invoking Smart Contracts...");
 
-  const contractName = "MeeBotMining"; // ตรวจสอบให้ตรงกับชื่อ contract ใน .sol
-  const MeeBotMining = await ethers.getContractFactory(contractName);
+  // 1. Deploy MeeBotMining (MCB Token)
+  const MeeBotMining = await ethers.getContractFactory("MeeBotMining");
+  const mcb = await MeeBotMining.deploy();
+  await mcb.waitForDeployment();
+  const mcbAddress = await mcb.getAddress();
+  console.log(`   ✅ MCB Deployed at: ${mcbAddress}`);
 
-  console.log(`⏳ Deploying ${contractName}...`);
+  // 2. Deploy NeonovaPortal (NFT)
+  const NeonovaPortal = await ethers.getContractFactory("NeonovaPortal");
+  const portal = await NeonovaPortal.deploy(mcbAddress);
+  await portal.waitForDeployment();
+  const portalAddress = await portal.getAddress();
+  console.log(`   ✅ Portal Deployed at: ${portalAddress}`);
 
-  // ประเมิน Gas เบื้องต้น
-  const deployTx = await MeeBotMining.getDeployTransaction();
-  const estimatedGas = await ethers.provider.estimateGas(deployTx);
-  const gasPrice = (await ethers.provider.getFeeData()).gasPrice;
-  const estimatedCost = estimatedGas * (gasPrice || 0n);
+  // --- [STAGE 3: RECORDING ARTIFACTS] ---
+  const artifactsDir = path.join(process.cwd(), "public", "artifacts");
+  if (!fs.existsSync(artifactsDir)) fs.mkdirSync(artifactsDir, { recursive: true });
 
-  console.log(`⛽ Estimated Gas  : ${estimatedGas.toString()}`);
-  console.log(`💸 Estimated Cost : ${ethers.formatEther(estimatedCost)} tokens`);
-
-  const miningContract = await MeeBotMining.deploy();
-
-  console.log("🚀 Transaction sent. Waiting for block confirmation...");
-  await miningContract.waitForDeployment();
-
-  const contractAddress = await miningContract.getAddress();
-  console.log(`✅ ${contractName} is live at: ${contractAddress}`);
-  console.log("-".repeat(60));
-
-  // --- [STAGE 3: VERIFICATION & INTERACTION] ---
-  console.log("\n🧪 STAGE 3: Testing the Manifestation...");
-
-  try {
-    const name = await miningContract.name();
-    const symbol = await miningContract.symbol();
-    const rate = await miningContract.MINE_RATE();
-
-    console.log(`📝 Token Name   : ${name}`);
-    console.log(`🎫 Token Symbol : ${symbol}`);
-    console.log(`⛏️  Mining Rate  : ${ethers.formatUnits(rate, 18)} tokens/block`);
-  } catch (e) {
-    console.log("⚠️ Could not fetch some metadata. Contract might be basic.");
-  }
-
-  // --- [STAGE 4: ARTIFACT MANAGEMENT] ---
-  console.log("\n📝 STAGE 4: Recording Ritual Records (Artifacts)...");
-
-  const artifactsDir = path.join(__dirname, "..", "public", "artifacts");
-  if (!fs.existsSync(artifactsDir)) {
-    fs.mkdirSync(artifactsDir, { recursive: true });
-  }
-
-  const deploymentData = {
-    contractName: contractName,
-    address: contractAddress,
-    deployer: deployer.address,
+  const config = {
     network: networkName,
-    chainId: network.chainId.toString(),
-    deployedAt: new Date().toISOString(),
+    contracts: {
+      mcb: { address: mcbAddress, abi: (await hre.artifacts.readArtifact("MeeBotMining")).abi },
+      portal: { address: portalAddress, abi: (await hre.artifacts.readArtifact("NeonovaPortal")).abi }
+    },
+    deployedAt: new Date().toISOString()
   };
 
-  const dataPath = path.join(artifactsDir, `${contractName.toLowerCase()}-address.json`);
-  fs.writeFileSync(dataPath, JSON.stringify(deploymentData, null, 2));
-
-  console.log(`💾 Deployment record saved to: ${dataPath}`);
-  console.log("✅ Artifacts management complete.");
-
-  // --- [STAGE 5: FINAL SUMMARY] ---
+  fs.writeFileSync(path.join(artifactsDir, "meebot-master-config.json"), JSON.stringify(config, null, 2));
+  console.log(`\n💾 บันทึก Artifacts เรียบร้อยที่ /public/artifacts/`);
   console.log("\n" + "=".repeat(60));
-  console.log("🎊  RITUAL COMPLETE: THE MEEBOT HAS MANIFESTED!  🎊");
-  console.log(`📍 Contract: ${contractAddress}`);
-  console.log("=".repeat(60) + "\n");
+  console.log("🎊  GRAND RITUAL COMPLETE!  🎊");
 }
 
-main().catch((error) => {
-  console.error("\n💀 [FATAL ERROR] The ritual was interrupted:");
-  console.error(error);
-  process.exitCode = 1;
-});
+main().catch(console.error);

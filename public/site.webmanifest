@@ -1,0 +1,14 @@
+{
+    "name": "MeeChain MeeBot Protocol",
+    "short_name": "MeeChain",
+    "icons": [
+        {
+            "src": "/meechain-logo.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        }
+    ],
+    "theme_color": "#0f0e17",
+    "background_color": "#0f0e17",
+    "display": "standalone"
+}

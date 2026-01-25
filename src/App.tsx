@@ -25,14 +25,15 @@ import "@rainbow-me/rainbowkit/styles.css";
 import { AppProvider } from "./context/AppState";
 import { MeeChainProvider } from "./contexts/MeeChainContext";
 
-const WALLET_CONNECT_PROJECT_ID = 'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96';
+//const WALLET_CONNECT_PROJECT_ID = 'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96';
 
 const config = getDefaultConfig({
   appName: 'MeeChain',
   projectId: "c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96",
   chains: [ritualChain, bsc],
   transports: {
-    [ritualChain.id]: http("https://ritual-chain--praphaprawanta.replit.app"),
+    [ritualChain.id]: http(),
+    [mainnet.id]: http(),
     [bsc.id]: http(),
   },
   ssr: false,

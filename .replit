@@ -57,6 +57,10 @@ author = 47561510
 task = "shell.exec"
 args = "npx hardhat node --port 8080"
 
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat run scripts/deploy.cjs --network local"
+
 [[workflows.workflow]]
 name = "network ritual"
 mode = "sequential"
@@ -107,3 +111,7 @@ VITE_SESSION_SECRET = "2ClD/Pnp33LYcTvbH0aHj5nnmYkaFv0E5h4AjmMuCMbCZOMD1zYpwb5a2
 VITE_MCB_TOKEN_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3"
 VITE_MEEBOTMINING_ADDRESS = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
 VITE_NEONOVAPORTAL_ADDRESS = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0"
+DNS_API_KEY = "jF6R5RcJLrFXayBeg6Uj52UdsQnj3L"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-ac052554-0ce5-4b96-aadf-a009c70b49f5"
