@@ -1,12 +1,13 @@
+
 import { createPublicClient, http, defineChain, fallback } from 'viem';
 
-const PRIMARY_RPC = (import.meta as any).env?.VITERPCURL || "https://rpc.meechain.run.place";
+const PRIMARY_RPC = import.meta.env.VITERPCURL || "https://rpc.meechain.run.place";
 
 export const MeeChain = defineChain({
   id: 13390,
   name: "MeeChain",
   nativeCurrency: { name: "MeeChain", symbol: "MCB", decimals: 18 },
-  rpcUrls: { 
+  rpcUrls: {
     default: { http: [PRIMARY_RPC] },
     public: { http: [PRIMARY_RPC] },
   },
@@ -20,3 +21,4 @@ export const client = createPublicClient({
     http("https://rpc.meechain.run.place"),
   ], { rank: true }),
 });
+

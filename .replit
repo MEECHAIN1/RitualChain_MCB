@@ -26,8 +26,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
+args = "pnpm run dev"
 
 [workflows.workflow.metadata]
 outputType = "webview"
@@ -48,7 +47,49 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "App Server"
+args = "App Main"
+
+[[workflows.workflow]]
+name = "App Main"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm run dev"
+
+[[workflows.workflow]]
+name = "npx hardhat node"
+mode = "sequential"
+author = 47561510
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat node --port 8545"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat run scripts/deploy.cjs --network local"
+
+[[workflows.workflow]]
+name = "network ritual"
+mode = "sequential"
+author = 47561510
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat run scripts/deploy.cjs --network ritual"
+
+[[workflows.workflow]]
+name = "network local"
+mode = "sequential"
+author = 47561510
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npx hardhat run scripts/deploy.cjs --network local"
 
 [[ports]]
 localPort = 3000
@@ -64,12 +105,13 @@ externalPort = 80
 
 [[ports]]
 localPort = 8545
+
 externalPort = 3002
 
 [deployment]
-build = ["sh", "-c", "pnpm run build"]
+build = ["sh", "-c", "npm run build"]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "pnpm run preview"]
+run = ["sh", "-c", "npm run preview -- --host 0.0.0.0 --port 5000"]
 
 [agent]
 expertMode = true
@@ -79,3 +121,10 @@ expertMode = true
 [userenv.shared]
 VITE_MINTME_OAUTH_CLIENT_ID = "2329_41keeofb0vggw8gkgs4gkko4sskk4wscs8ooo0kww880s0w4g4"
 VITE_SESSION_SECRET = "2ClD/Pnp33LYcTvbH0aHj5nnmYkaFv0E5h4AjmMuCMbCZOMD1zYpwb5a2LyDcOyh8a3wtcGvoYLxpd+hGqtjJA=="
+VITE_MCB_TOKEN_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+VITE_MEEBOTMINING_ADDRESS = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
+VITE_NEONOVAPORTAL_ADDRESS = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0"
+DNS_API_KEY = "jF6R5RcJLrFXayBeg6Uj52UdsQnj3L"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-ac052554-0ce5-4b96-aadf-a009c70b49f5"

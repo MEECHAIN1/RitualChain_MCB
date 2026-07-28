@@ -12,6 +12,7 @@ import {
 // import { useMeeBot } from '../../contexts/MeeBotContext'; // สมมติว่ามีการใช้ Context นี้
 // import { miningService } from '../../services/miningService';
 
+
 interface MiningLog {
   id: number;
   message: string;
@@ -27,7 +28,7 @@ const MiningPage: React.FC = () => {
   const [energy, setEnergy] = useState(100);
   const [logs, setLogs] = useState<MiningLog[]>([]);
   const logsEndRef = useRef<HTMLDivElement>(null);
-
+  
   // --- Mock Helpers (ฟังก์ชันจำลอง - เดี๋ยวเราเปลี่ยนไปใช้ Service จริง) ---
   const addLog = (message: string, type: 'info' | 'success' | 'warning' = 'info') => {
     const newLog = {
@@ -42,6 +43,7 @@ const MiningPage: React.FC = () => {
   const toggleMining = () => {
     if (isMining) {
       // Stop Logic
+
       setIsMining(false);
       setHashRate(0);
       addLog('Mining sequence stopped.', 'warning');

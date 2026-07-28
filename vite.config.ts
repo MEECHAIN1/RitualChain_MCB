@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
     ],
     server: {
       host: true,
-      port: 5000,
+      port:5000,
       strictPort: true,
       allowedHosts: [
         '5617d570-5529-4af4-a094-326f4dc0a7a7-00-2l6ggkxwpanxa.pike.replit.dev',
@@ -34,12 +34,13 @@ export default defineConfig(({ mode }) => {
         ]
       },
     },
+
 preview: {
     host: '0.0.0.0',
-    port: 4173,
+    port: 5000,
     strictPort: true,
     allowedHosts: ['.replit.dev', '.replit.app']
-  },
+},
     optimizeDeps: {
       esbuildOptions: {
         define: {
@@ -49,7 +50,12 @@ preview: {
       include: ['buffer', 'process', 'react', 'react-dom', 'wagmi', 'viem']
     },
     define: {
-      'process.env': env,
+      'process.env': 'enn',
+      'process.env.VITE_NFT_ADDRESS': JSON.stringify(env.VITE_NFT_ADDRESS),
+      'process.env.VITE_MCB_TOKEN_ADDRESS': JSON.stringify(env.VITE_MCB_TOKEN_ADDRESS),
+      'process.env.VITE_NEONOVAPORTAL_ADDRESS': JSON.stringify(env.VITE_NEONOVAPORTAL_ADDRESS),
+      'process.env.VITE_MEEBOTMINING_ADDRESS': JSON.stringify(env.VITE_MEEBOTMINING_ADDRESS),
+      'process.env.VITE_REPL_ID': JSON.stringify(env.VITE_REPL_ID),
       'global': 'globalThis'
     },
     resolve: {

@@ -18,13 +18,26 @@ import NFTGalleryPage from "./pages/NFTGalleryPage";
 import MiningPage from "./pages/MiningPage";
 import AdminDashboard from "./pages/AdminDashboard";
 import Dashboard from "./pages/Dashboard";
-import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
-import { WagmiProvider } from "wagmi";
-import { config } from "./wagmi";
+import { RainbowKitProvider, darkTheme, getDefaultConfig } from "@rainbow-me/rainbowkit";
+import { WagmiProvider, http } from "wagmi";
+import { ritualChain } from "./wagmi";
+import { mainnet, bsc } from 'wagmi/chains';
 import "@rainbow-me/rainbowkit/styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppProvider } from "./context/AppState";
 import { MeeChainProvider } from "./contexts/MeeChainContext";
+
+const config = getDefaultConfig({
+  appName: 'MeeChain',
+  projectId: "b0d81328f8ab0541fdede7db9ff25cb1",
+  chains: [ritualChain, bsc],
+  transports: {
+    [ritualChain.id]: http(),
+    [mainnet.id]: http(),
+    [bsc.id]: http(),
+  },
+  ssr: false,
+});
 
 const App: React.FC = () => {
   const [showSplash, setShowSplash] = React.useState(true);
@@ -76,7 +89,16 @@ const App: React.FC = () => {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={new QueryClient()}>
-        <RainbowKitProvider>
+      <RainbowKitProvider 
+        theme={darkTheme({
+          accentColor: '#FF8906',
+          accentColorForeground: 'white',
+          borderRadius: 'large',
+          fontStack: 'system',
+          overlayBlur: 'small',
+        })}
+        initialChain={ritualChain}
+      >
         <MeeChainProvider>
           <AppProvider>
             <MiningProvider>

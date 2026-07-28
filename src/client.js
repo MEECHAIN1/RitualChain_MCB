@@ -2,6 +2,7 @@ import { createConfig, http } from 'wagmi';
 import { mainnet, bsc } from 'wagmi/chains';
 import { defineChain } from 'viem';
 
+
 const RPC = import.meta.env.VITERPCURL || 'https://rpc.meechain.run.place';
 
 export const MeeChain = defineChain({
@@ -11,6 +12,7 @@ export const MeeChain = defineChain({
   rpcUrls: {
     default: { http: [RPC] },
     public: { http: [RPC] },
+
   },
   testnet: true,
 });
