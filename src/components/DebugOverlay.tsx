@@ -83,13 +83,13 @@ const DebugOverlay: React.FC<DebugProps> = ({ file, events, extra, className }) 
             <div className="flex justify-between items-center">
               <span className="opacity-50">NFT:</span>
               <span className="truncate max-w-[140px] bg-green-900/20 px-1 rounded text-[9px]">
-                {CONTRACT_ADDRESSES.MeeBotNFT.slice(0, 10)}...
+                {CONTRACT_ADDRESSES.MeeCard.slice(0, 10)}...
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="opacity-50">Staking:</span>
+              <span className="opacity-50">Campaign:</span>
               <span className="truncate max-w-[140px] bg-green-900/20 px-1 rounded text-[9px]">
-                {CONTRACT_ADDRESSES.MeeBotStaking.slice(0, 10)}...
+                {CONTRACT_ADDRESSES.MeeCampaign.slice(0, 10)}...
               </span>
             </div>
           </div>

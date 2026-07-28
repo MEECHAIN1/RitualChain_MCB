@@ -94,9 +94,9 @@ const App: React.FC = () => {
                           <Route path="/command" element={<Dashboard />} />
                           <Route path="/dashboard" element={<DashboardPage />} />
                           <Route path="/genesis" element={<GenesisPage />} />
-                          <Route  path="/meebotstaking" element={<MeeBotStaking />} />
-                          <Route path="/governance" element={<PlaceholderPage title="Governance" />} />
-                          <Route path="/defi" element={<PlaceholderPage title="MeeBot DeFi Service" />} />
+                          <Route path="/meebotstaking" element={<Navigate to="/mining" replace />} />
+                          <Route path="/governance" element={<Navigate to="/mining" replace />} />
+                          <Route path="/defi" element={<Navigate to="/mining" replace />} />
 
                           <Route path="/gallery" element={<NFTGalleryPage />} />
                           <Route path="/events" element={<EventLogPage />} />

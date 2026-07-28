@@ -66,24 +66,22 @@ const MiningPage: React.FC = () => {
 
   // --- Effects (Simulation Loop) ---
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isMining && energy > 0) {
-      interval = setInterval(() => {
-        // จำลองการขุด: เพิ่ม Reward, ลด Energy, ผันผวน Hashrate
-        setPendingRewards(prev => prev + 0.0005);
-        setEnergy(prev => Math.max(0, prev - 0.5));
-        setHashRate(prev => 45 + (Math.random() * 2 - 1)); // ผันผวนเล็กน้อย +/- 1
-        
-        // ถ้าพลังงานหมด
-        if (energy <= 0.5) {
-            setIsMining(false);
-            setHashRate(0);
-            addLog('Energy depleted. Stopping mining.', 'warning');
+    if (!isMining) return;
+    const interval = setInterval(() => {
+      setEnergy(prev => {
+        const next = Math.max(0, prev - 0.5);
+        if (next <= 0) {
+          setIsMining(false);
+          setHashRate(0);
+          addLog('Energy depleted. Stopping mining.', 'warning');
         }
-      }, 1000);
-    }
+        return next;
+      });
+      setPendingRewards(prev => prev + 0.0005);
+      setHashRate(45 + (Math.random() * 2 - 1));
+    }, 1000);
     return () => clearInterval(interval);
-  }, [isMining, energy]);
+  }, [isMining]);
 
   // Scroll logs to bottom
   useEffect(() => {
