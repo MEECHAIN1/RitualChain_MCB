@@ -5,32 +5,32 @@ channel = "stable-25_05"
 packages = ["glibcLocales", "psmisc", "python312Packages.databricks-cli", "unzip"]
 
 [workflows]
-runButton = "Project"
+runButton = "pnpm run dev"
 
 [[workflows.workflow]]
 name = "App Server"
 author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "npm run dev -- --host 0.0.0.0 --port 5000"
 waitForPort = 5000
 
+[workflows.workflow.metadata]
+outputType = "webview"
+
 [[workflows.workflow]]
 name = "App "
 mode = "sequential"
 author = "agent"
 
-[workflows.workflow.metadata]
-outputType = "webview"
-
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
 
 [[workflows.workflow]]
 name = "pnpm run dev"
@@ -61,6 +61,10 @@ externalPort = 3000
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[[ports]]
+localPort = 8545
+externalPort = 3002
 
 [deployment]
 build = ["sh", "-c", "pnpm run build"]

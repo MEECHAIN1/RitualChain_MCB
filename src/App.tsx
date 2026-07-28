@@ -11,7 +11,8 @@ import NetworkBanner from "./components/NetworkBanner";
 import DebugOverlay from "./components/DebugOverlay";
 import DashboardPage from "./pages/DashboardPage";
 import GenesisPage from "./pages/GenesisPage";
-import StakingPage from "./pages/StakingPage";
+//import PlaceholderPage from "./pages/PlaceholderPage";
+//import MeeBotStaking from "./pages/MeeBotStaking";
 import EventLogPage from "./pages/EventLogPage";
 import NFTGalleryPage from "./pages/NFTGalleryPage";
 import MiningPage from "./pages/MiningPage";
@@ -93,7 +94,10 @@ const App: React.FC = () => {
                           <Route path="/command" element={<Dashboard />} />
                           <Route path="/dashboard" element={<DashboardPage />} />
                           <Route path="/genesis" element={<GenesisPage />} />
-                          <Route path="/staking" element={<StakingPage />} />
+                          <Route  path="/meebotstaking" element={<MeeBotStaking />} />
+                          <Route path="/governance" element={<PlaceholderPage title="Governance" />} />
+                          <Route path="/defi" element={<PlaceholderPage title="MeeBot DeFi Service" />} />
+
                           <Route path="/gallery" element={<NFTGalleryPage />} />
                           <Route path="/events" element={<EventLogPage />} />
                           <Route path="/admin" element={<AdminDashboard />} />

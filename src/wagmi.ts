@@ -16,12 +16,12 @@ import {
 } from '@rainbow-me/rainbowkit/wallets';
 
 // 1. ดึง RPC จาก ENV หรือใช้ค่า Default
-const PRIMARY_RPC = (import.meta as any).env?.VITE_RPC_URL || "https://ritual-chain--praphaprawanta.replit.app";
+const PRIMARY_RPC = (import.meta as any).env?.VITERPCURL || "https://rpc.meechain.run.place";
 
 // 2. กำหนด Chain (ใช้ ID 13390 ตาม RitualChain)
-export const ritualChain = defineChain({
+export const MeeChain = defineChain({
   id: 13390, 
-  name: 'RitualChain',
+  name: 'MeeChain Network',
   nativeCurrency: { name: 'MeeChain', symbol: 'MCB', decimals: 18 },
   rpcUrls: {
     default: { http: [PRIMARY_RPC] },
@@ -33,7 +33,7 @@ export const ritualChain = defineChain({
   }
 });
 
-const projectId = '9676e9389f419c839d33b5c65b53e020';
+const projectId = (import.meta as any).env?.VITE_WALLETCONNECT_ID || 'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96';
 
 const connectors = connectorsForWallets(
   [
@@ -67,21 +67,23 @@ const connectors = connectorsForWallets(
 // 3. ตั้งค่า Wagmi Config
 export const config = createConfig({
   connectors,
-  chains: [ritualChain, mainnet, bsc],
+  chains: [MeeChain, mainnet, bsc],
   transports: {
-    [ritualChain.id]: fallback([
+    [MeeChain.id]: fallback([
       http(PRIMARY_RPC),
-      http("https://rpc.meechain.io"),
-      http("http://0.0.0.0:8080"),
+      http("https://rpc.meechain.run.place"),
     ], { rank: true }), 
     [mainnet.id]: http(),
     [bsc.id]: http(),
   },
 });
 
+// Alias สำหรับ backward compatibility
+export const ritualChain = MeeChain;
+
 // 4. สร้าง Public Client
 export const publicClient = createPublicClient({
-  chain: ritualChain,
+  chain: MeeChain,
   transport: http(PRIMARY_RPC),
   batch: {
     multicall: true,

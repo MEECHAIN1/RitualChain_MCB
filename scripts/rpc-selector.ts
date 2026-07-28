@@ -4,7 +4,7 @@ import { ethers } from "ethers";
  * รายชื่อ RPC Endpoints ที่ต้องการตรวจสอบ
  */
 const rpcEndpoints: string[] = [
-  "https://rpc.meechain.io",
+  "https://rpc.meechain.run.place",
   "https://ritual-chain--praphaprawanta.replit.app",
   "https://rpc-testnet.meechain.io",
   "http://127.0.0.1:8545",

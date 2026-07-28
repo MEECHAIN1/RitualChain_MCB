@@ -4,7 +4,7 @@ const dotenv = require("dotenv");
 // โหลดค่าจากไฟล์ .env หรือ Secrets
 dotenv.config();
 
-const rpcUrl = process.env.VITERPCURL || process.env.RITUALRPCURL || "https://ritual-chain--praphaprawanta.replit.app";
+const rpcUrl = process.env.VITERPCURL || process.env.RITUALRPCURL || "https://rpc.meechain.run.place";
 const privateKey = process.env.PRIVATE_KEY;
 
 /** @type import('hardhat/config').HardhatUserConfig */
@@ -23,9 +23,8 @@ module.exports = {
   networks: {
     ritual: {
       url: rpcUrl,
-      accounts: privateKey ? [privateKey] : [],
-      // Chain ID สำหรับ Ritual มักจะเป็น 1337 หรือตามที่ Provider กำหนด
-      chainId: 1337 
+      accounts: privateKey ? [privateKey] : ['a0102bfb80bb63fedc17c1b95f6d27a0d332d29f685093c7203a4b5d7d32669d'],
+      chainId: 13390
     }
   }
 };

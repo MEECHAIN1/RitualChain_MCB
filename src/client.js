@@ -2,24 +2,24 @@ import { createConfig, http } from 'wagmi';
 import { mainnet, bsc } from 'wagmi/chains';
 import { defineChain } from 'viem';
 
-const RPC = import.meta.env.VITE_RPC_URL || 'https://ritual-chain--praphaprawanta.replit.app';
+const RPC = import.meta.env.VITERPCURL || 'https://rpc.meechain.run.place';
 
-export const ritualChain = defineChain({
-  id: 1337,
-  name: 'RitualChain',
+export const MeeChain = defineChain({
+  id: 13390,
+  name: 'MeeChain Network',
   nativeCurrency: { name: 'MeeChain', symbol: 'MCB', decimals: 18 },
   rpcUrls: {
-    default: { http: ['https://ritual-chain--praphaprawanta.replit.app'] },
-    public: { http: ['https://ritual-chain--praphaprawanta.replit.app'] },
+    default: { http: [RPC] },
+    public: { http: [RPC] },
   },
   testnet: true,
 });
 
 export const wagmiClient = createConfig({
-  chains: [ritualChain, mainnet, bsc],
+  chains: [MeeChain, mainnet, bsc],
   transports: {
-    [rituaChain.id]: http("https://5617d570-5529-4af4-a094-326f4dc0a7a7-00-2l6ggkxwpanxa.pike.replit.dev"),
+    [MeeChain.id]: http(RPC),
     [mainnet.id]: http(),
-    [bsc.id]: http(),
+    [bsc.id]: http("https://bsc-mainnet.nodereal.io/v1/6c575df81d8e40b999d3f667b8322e9c"),
   },
 });
